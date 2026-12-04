@@ -10,8 +10,33 @@ describe("PriorityBadge", () => {
 
     expect(wrapper.find(".priority-label").text()).toBe("High");
     expect(wrapper.find(".priority-score").text()).toBe("66");
-    expect(wrapper.attributes("title")).toBe("AI Priority Score: 65.5 / 100");
+    expect(wrapper.attributes("aria-label")).toBe("AI Priority Score: 65.5 / 100");
+    expect(wrapper.find('[role="tooltip"]').text()).toContain(
+      "AI Priority Score: 65.5 / 100",
+    );
     expect(wrapper.classes()).toContain("priority-high");
+  });
+
+  it("includes breakdown reason in the tooltip when provided", () => {
+    const wrapper = mount(PriorityBadge, {
+      props: {
+        level: "HIGH",
+        score: 65.5,
+        breakdown: {
+          urgencyScore: 48,
+          volumeScore: 17.5,
+          daysUntilDue: 3,
+          reason: "Urgency 48/65 (due in 3d) + Volume 17.5/35 (100 units)",
+        },
+      },
+    });
+
+    expect(wrapper.attributes("aria-label")).toBe(
+      "AI Priority Score: 65.5 / 100 — Urgency 48/65 (due in 3d) + Volume 17.5/35 (100 units)",
+    );
+    expect(wrapper.find(".tooltip-reason").text()).toBe(
+      "Urgency 48/65 (due in 3d) + Volume 17.5/35 (100 units)",
+    );
   });
 
   it("applies the expected class and label for each priority level", () => {

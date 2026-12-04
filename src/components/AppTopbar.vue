@@ -35,7 +35,7 @@ const userInitials = computed(() => {
             <Cpu :size="19" />
           </div>
           <div class="brand-text">
-            <span class="brand-name">SuDu AI</span>
+            <span class="brand-name">SuDu AI ERP</span>
             <span class="brand-divider" aria-hidden="true">/</span>
             <h1 class="page-title">Production Orders</h1>
           </div>

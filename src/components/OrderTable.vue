@@ -165,10 +165,10 @@ const getAriaSort = (
         >
         <input
           id="order-search"
-          type="search"
+          type="text"
           class="search-input"
           :value="localSearch"
-          placeholder="Search by Order ID (e.g. PO-2026-0001) or Product Name..."
+          placeholder="Search by Order ID or Product Name..."
           autocomplete="off"
           @input="handleSearchInput"
         />
@@ -448,6 +448,7 @@ const getAriaSort = (
               <PriorityBadge
                 :level="order.priorityLevel"
                 :score="order.priorityScore"
+                :breakdown="order.priorityBreakdown"
               />
             </td>
 
@@ -591,8 +592,8 @@ const getAriaSort = (
 
 .search-field {
   position: relative;
-  flex: 1 1 280px;
-  max-width: 420px;
+  flex: 1 1 320px;
+  max-width: 480px;
 }
 
 .search-icon {

@@ -53,8 +53,8 @@ export const useOrdersStore = defineStore("orders", () => {
     search: "",
     status: "",
     priorityLevel: "",
-    sortBy: "dueDate",
-    sortOrder: "asc",
+    sortBy: "priorityScore",
+    sortOrder: "desc",
     page: 1,
     limit: 10,
   });
@@ -235,8 +235,8 @@ export const useOrdersStore = defineStore("orders", () => {
     filters.value.search = "";
     filters.value.status = "";
     filters.value.priorityLevel = "";
-    filters.value.sortBy = "dueDate";
-    filters.value.sortOrder = "asc";
+    filters.value.sortBy = "priorityScore";
+    filters.value.sortOrder = "desc";
     filters.value.page = 1;
     await fetchOrders();
   };

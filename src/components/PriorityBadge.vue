@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { PriorityLevel } from "@/types/order";
+import { Info } from "lucide-vue-next";
+import type { PriorityBreakdown, PriorityLevel } from "@/types/order";
 
 const props = defineProps<{
   level: PriorityLevel;
   score: number;
+  breakdown?: PriorityBreakdown;
 }>();
+
+const tooltipText = computed(() => {
+  const base = `AI Priority Score: ${props.score.toFixed(1)} / 100`;
+  return props.breakdown?.reason ? `${base} — ${props.breakdown.reason}` : base;
+});
 
 const label = computed(() => {
   switch (props.level) {
@@ -29,15 +36,27 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
   <span
     class="priority-badge"
     :class="levelClass"
-    :title="`AI Priority Score: ${score.toFixed(1)} / 100`"
+    tabindex="0"
+    :aria-label="tooltipText"
   >
     <span class="priority-label">{{ label }}</span>
     <span class="priority-score">{{ Math.round(score) }}</span>
+    <Info :size="12" class="priority-info-icon" aria-hidden="true" />
+
+    <span role="tooltip" class="priority-tooltip">
+      <span class="tooltip-header">
+        AI Priority Score: <strong>{{ score.toFixed(1) }} / 100</strong>
+      </span>
+      <span v-if="breakdown?.reason" class="tooltip-reason">
+        {{ breakdown.reason }}
+      </span>
+    </span>
   </span>
 </template>
 
 <style scoped>
 .priority-badge {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -48,6 +67,7 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
   line-height: 1.25;
   white-space: nowrap;
   border: 1px solid transparent;
+  cursor: help;
 }
 
 .priority-score {
@@ -57,6 +77,74 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
   opacity: 0.85;
   padding-left: 5px;
   border-left: 1px solid currentColor;
+}
+
+.priority-info-icon {
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.priority-badge:hover .priority-info-icon,
+.priority-badge:focus-visible .priority-info-icon {
+  opacity: 1;
+}
+
+.priority-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 220px;
+  max-width: 290px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.priority-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: #0f172a transparent transparent transparent;
+}
+
+.priority-badge:hover .priority-tooltip,
+.priority-badge:focus-visible .priority-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tooltip-header {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tooltip-reason {
+  color: #cbd5e1;
 }
 
 .priority-critical {

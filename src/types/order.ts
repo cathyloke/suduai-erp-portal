@@ -16,6 +16,13 @@ export interface OrderCreator {
   role: UserRole;
 }
 
+export interface PriorityBreakdown {
+  urgencyScore: number;
+  volumeScore: number;
+  daysUntilDue: number;
+  reason: string;
+}
+
 export interface ProductionOrder {
   id: number;
   orderCode: string;
@@ -25,6 +32,7 @@ export interface ProductionOrder {
   dueDate: string;
   priorityScore: number;
   priorityLevel: PriorityLevel;
+  priorityBreakdown?: PriorityBreakdown;
   notes: string | null;
   createdById: number | null;
   createdBy?: OrderCreator | null;
