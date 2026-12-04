@@ -99,5 +99,16 @@ describe("OrderTable", () => {
 
     const operatorWrapper = mountOrderTable({ canManageOrders: false });
     expect(operatorWrapper.find("td.col-actions").exists()).toBe(false);
+    expect(operatorWrapper.find(".mobile-card-actions").exists()).toBe(false);
+  });
+
+  it("renders mobile order cards with key order details", () => {
+    const wrapper = mountOrderTable();
+    const cards = wrapper.findAll(".mobile-order-card");
+
+    expect(cards).toHaveLength(2);
+    expect(cards[0].text()).toContain("PO-2026-0001");
+    expect(cards[0].text()).toContain("Precision Servo Motor");
+    expect(cards[0].text()).toContain("250");
   });
 });

@@ -262,4 +262,15 @@ const userInitials = computed(() => {
     margin-left: 0;
   }
 }
+
+@media (max-width: 480px) {
+  .topbar-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+}
 </style>

@@ -84,6 +84,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (max-width: 560px) {
+  html,
+  body {
+    font-size: 13px;
+  }
+}
+
 #app {
   min-height: 100vh;
 }

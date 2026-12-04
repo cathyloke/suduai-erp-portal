@@ -287,4 +287,19 @@ const handleLogout = async (): Promise<void> => {
     padding: 20px 18px 36px;
   }
 }
+
+@media (max-width: 560px) {
+  .erp-content {
+    padding: 16px 14px 28px;
+    gap: 16px;
+  }
+
+  .intro-heading {
+    font-size: 16px;
+  }
+
+  .intro-subtitle {
+    font-size: 12px;
+  }
+}
 </style>

@@ -264,7 +264,10 @@ const getAriaSort = (
     </div>
 
     <!-- Table wrapper -->
-    <div class="table-scroll">
+    <div
+      class="table-scroll"
+      :class="{ 'hide-on-mobile': loading || orders.length > 0 }"
+    >
       <table class="orders-table">
         <thead>
           <tr>
@@ -514,6 +517,133 @@ const getAriaSort = (
       </table>
     </div>
 
+    <!-- Mobile Card List (<= 768px) -->
+    <div v-if="loading && orders.length === 0" class="mobile-order-list">
+      <div v-for="n in 3" :key="n" class="mobile-order-card">
+        <div class="mobile-card-top">
+          <span class="skeleton skel-code" />
+          <span class="skeleton skel-pill" />
+        </div>
+        <span class="skeleton skel-name" />
+        <div class="mobile-card-meta">
+          <span class="skeleton skel-qty" />
+          <span class="skeleton skel-date" />
+          <span class="skeleton skel-pill" />
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-else-if="orders.length > 0"
+      class="mobile-order-list"
+      :class="{ 'tbody-refreshing': loading }"
+    >
+      <article
+        v-for="order in orders"
+        :key="`mobile-${order.id}`"
+        class="mobile-order-card"
+      >
+        <div class="mobile-card-top">
+          <span class="order-code">{{ order.orderCode }}</span>
+          <PriorityBadge
+            :level="order.priorityLevel"
+            :score="order.priorityScore"
+            :breakdown="order.priorityBreakdown"
+          />
+        </div>
+
+        <div class="mobile-card-title">
+          <span class="product-name">{{ order.productName }}</span>
+          <span v-if="order.notes" class="product-notes">
+            {{ order.notes }}
+          </span>
+        </div>
+
+        <div class="mobile-card-meta">
+          <div class="mobile-meta-item">
+            <span class="mobile-meta-label">Quantity</span>
+            <span class="mobile-meta-value">
+              <strong class="qty-value">{{
+                formatQuantity(order.quantity)
+              }}</strong>
+              <span class="qty-unit">units</span>
+            </span>
+          </div>
+
+          <div class="mobile-meta-item">
+            <span class="mobile-meta-label">Due Date</span>
+            <div class="due-cell">
+              <span class="due-date">{{ formatDueDate(order.dueDate) }}</span>
+              <span
+                v-if="getDueDateUrgency(order.dueDate, order.status).label"
+                class="due-urgency"
+                :class="`urgency-${getDueDateUrgency(order.dueDate, order.status).tone}`"
+              >
+                {{ getDueDateUrgency(order.dueDate, order.status).label }}
+              </span>
+            </div>
+          </div>
+
+          <div class="mobile-meta-item mobile-meta-status">
+            <span class="mobile-meta-label">Status</span>
+            <StatusBadge :status="order.status" />
+          </div>
+        </div>
+
+        <div v-if="canManageOrders" class="mobile-card-actions">
+          <button
+            type="button"
+            class="action-btn action-btn-edit mobile-action-btn"
+            :disabled="isOrderUpdating(order.id)"
+            :aria-label="`Edit ${order.orderCode}`"
+            @click="emit('editOrder', order)"
+          >
+            <Pencil :size="14" aria-hidden="true" />
+            <span>Edit</span>
+          </button>
+
+          <button
+            v-if="NEXT_STATUS_ACTION_LABEL[order.status]"
+            type="button"
+            class="action-btn mobile-action-btn mobile-action-primary"
+            :class="
+              order.status === 'Pending'
+                ? 'action-btn-start'
+                : 'action-btn-complete'
+            "
+            :disabled="isOrderUpdating(order.id)"
+            :aria-busy="isOrderUpdating(order.id)"
+            @click="emit('advanceStatus', order)"
+          >
+            <Loader2
+              v-if="isOrderUpdating(order.id)"
+              :size="14"
+              class="animate-spin"
+              aria-hidden="true"
+            />
+            <Play
+              v-else-if="order.status === 'Pending'"
+              :size="13"
+              aria-hidden="true"
+            />
+            <Check v-else :size="14" aria-hidden="true" />
+            <span>
+              {{
+                isOrderUpdating(order.id)
+                  ? "Updating..."
+                  : NEXT_STATUS_ACTION_LABEL[order.status]
+              }}
+            </span>
+          </button>
+
+          <span v-else class="completed-pill mobile-completed-pill">
+            <CheckCircle2 :size="14" aria-hidden="true" />
+            <span>Done</span>
+          </span>
+        </div>
+      </article>
+    </div>
+
     <!-- Pagination Footer -->
     <div v-if="pagination.total > 0" class="table-footer">
       <div class="footer-left">
@@ -714,6 +844,10 @@ const getAriaSort = (
 .table-scroll {
   width: 100%;
   overflow-x: auto;
+}
+
+.mobile-order-list {
+  display: none;
 }
 
 .orders-table {
@@ -1128,6 +1262,125 @@ const getAriaSort = (
 }
 
 @media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none;
+  }
+
+  .mobile-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .mobile-order-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .mobile-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-card-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .mobile-card-title .product-name {
+    font-size: 13px;
+  }
+
+  .mobile-card-title .product-notes {
+    max-width: none;
+    white-space: normal;
+    font-size: 11.5px;
+  }
+
+  .mobile-order-card .order-code {
+    font-size: 11.5px;
+  }
+
+  .mobile-order-card .qty-value,
+  .mobile-order-card .due-date {
+    font-size: 12.5px;
+  }
+
+  .mobile-order-card .qty-unit {
+    font-size: 11px;
+  }
+
+  .mobile-card-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .mobile-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-meta-status {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .mobile-meta-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .mobile-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .mobile-action-btn {
+    flex: 1;
+    justify-content: center;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .mobile-action-primary {
+    flex: 1.6;
+  }
+
+  .mobile-completed-pill {
+    flex: 1.6;
+    justify-content: center;
+    height: 34px;
+    font-size: 12px;
+  }
+
   .toolbar {
     padding: 14px 16px;
   }
@@ -1137,16 +1390,49 @@ const getAriaSort = (
     flex-basis: 100%;
   }
 
+  .search-input,
+  .control-select {
+    font-size: 12.5px;
+  }
+
   .filter-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     width: 100%;
   }
 
-  .select-wrap {
-    flex: 1 1 140px;
+  .filter-controls .select-wrap:last-child {
+    grid-column: 1 / -1;
   }
 
   .control-select {
     width: 100%;
+  }
+
+  .table-footer {
+    padding: 12px 16px;
+  }
+
+  .range-text,
+  .page-size-label {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .table-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .footer-left {
+    justify-content: space-between;
+  }
+
+  .pagination {
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
 </style>

@@ -208,7 +208,36 @@ const cards = computed(() => [
 
 @media (max-width: 560px) {
   .summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 13px 14px;
+  }
+
+  .card-label {
+    font-size: 11.5px;
+  }
+
+  .card-icon-wrap {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .card-value-wrap {
+    margin-top: 8px;
+    min-height: 26px;
+  }
+
+  .card-value {
+    font-size: 20px;
+  }
+
+  .card-helper {
+    margin-top: 4px;
+    font-size: 10.5px;
   }
 }
 </style>
