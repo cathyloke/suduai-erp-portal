@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { Info } from "lucide-vue-next";
 import type { PriorityBreakdown, PriorityLevel } from "@/types/order";
 
@@ -9,10 +9,48 @@ const props = defineProps<{
   breakdown?: PriorityBreakdown;
 }>();
 
+const badgeRef = ref<HTMLElement | null>(null);
+const isOpen = ref(false);
+const placeBelow = ref(false);
+const tooltipStyle = ref<Record<string, string>>({});
+
 const tooltipText = computed(() => {
   const base = `AI Priority Score: ${props.score.toFixed(1)} / 100`;
   return props.breakdown?.reason ? `${base} — ${props.breakdown.reason}` : base;
 });
+
+const updatePosition = (): void => {
+  const el = badgeRef.value;
+  if (!el) return;
+
+  const rect = el.getBoundingClientRect();
+  const showBelow = rect.top < 110;
+  placeBelow.value = showBelow;
+
+  const centerX = Math.min(
+    window.innerWidth - 155,
+    Math.max(155, rect.left + rect.width / 2),
+  );
+
+  tooltipStyle.value = showBelow
+    ? {
+        left: `${centerX}px`,
+        top: `${rect.bottom + 8}px`,
+      }
+    : {
+        left: `${centerX}px`,
+        top: `${rect.top - 8}px`,
+      };
+};
+
+const showTooltip = (): void => {
+  updatePosition();
+  isOpen.value = true;
+};
+
+const hideTooltip = (): void => {
+  isOpen.value = false;
+};
 
 const label = computed(() => {
   switch (props.level) {
@@ -34,16 +72,29 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
 
 <template>
   <span
+    ref="badgeRef"
     class="priority-badge"
     :class="levelClass"
     tabindex="0"
     :aria-label="tooltipText"
+    @mouseenter="showTooltip"
+    @mouseleave="hideTooltip"
+    @focusin="showTooltip"
+    @focusout="hideTooltip"
   >
     <span class="priority-label">{{ label }}</span>
     <span class="priority-score">{{ Math.round(score) }}</span>
     <Info :size="12" class="priority-info-icon" aria-hidden="true" />
 
-    <span role="tooltip" class="priority-tooltip">
+    <span
+      role="tooltip"
+      class="priority-tooltip"
+      :class="{
+        'is-open': isOpen,
+        'place-below': placeBelow,
+      }"
+      :style="tooltipStyle"
+    >
       <span class="tooltip-header">
         AI Priority Score: <strong>{{ score.toFixed(1) }} / 100</strong>
       </span>
@@ -91,11 +142,9 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
 }
 
 .priority-tooltip {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  z-index: 30;
+  position: fixed;
+  transform: translate(-50%, -100%);
+  z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -116,8 +165,11 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
   visibility: hidden;
   transition:
     opacity 0.15s ease,
-    transform 0.15s ease,
     visibility 0.15s ease;
+}
+
+.priority-tooltip.place-below {
+  transform: translate(-50%, 0);
 }
 
 .priority-tooltip::after {
@@ -131,11 +183,15 @@ const levelClass = computed(() => `priority-${props.level.toLowerCase()}`);
   border-color: #0f172a transparent transparent transparent;
 }
 
-.priority-badge:hover .priority-tooltip,
-.priority-badge:focus-visible .priority-tooltip {
+.priority-tooltip.place-below::after {
+  top: auto;
+  bottom: 100%;
+  border-color: transparent transparent #0f172a transparent;
+}
+
+.priority-tooltip.is-open {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(0);
 }
 
 .tooltip-header {
